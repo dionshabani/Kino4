@@ -4,13 +4,13 @@ Kino4 is a C++17 cinema booking project for one screening. The terminal displays
 
 ## Project status
 
-The live map, command menu, seat parser and demo data are available on main. Features under development show a short message until the corresponding pull request is merged.
+The live map, command menu, seat parser and demo data are available. Features under development show a short message until the corresponding pull request is merged.
 
 | Command | Expected behavior | Source | Status |
 | --- | --- | --- | --- |
 | `book B3 B4` | Book both seats for €10. Reject the entire request if either is unavailable. | `src/booking.cpp` | Planned |
 | `cancel B3` or `cancel D4-D7` | Release one seat or an inclusive range and calculate the refund. | `src/cancel.cpp` | Planned |
-| `group 4` | Book the four neighboring seats closest to the center. | `src/group.cpp` | Planned |
+| `group 4` | Book the four neighboring seats closest to the center. | `src/group.cpp` | Ready |
 | `sales` | Show ticket counts, occupancy and revenue. | `src/sales.cpp` | Planned |
 | `quit` | Close the current session. | `src/main.cpp` | Ready |
 
@@ -33,6 +33,12 @@ g++ -std=c++17 -Wall -Wextra src/*.cpp -o kino4
 ```
 
 Omit `--demo` for an empty room. The example starts with 20 booked seats. Use `--plain` if the terminal shows escape codes. A terminal at least 80 columns by 26 lines is comfortable.
+
+## Try a group booking
+
+Start the program with an empty room. Enter `group 4` twice. The first group gets D4–D7 and the second gets E4–E7 for €20 each. Enter `group 11` to see an invalid request leave all eight bookings intact.
+
+The command accepts 2 to 10 people. It checks every free block in a single row and picks the one whose midpoint is closest to the center of the room. Ties favor the earlier row, then the lower seat number. A request that cannot fit leaves the map unchanged.
 
 ## Run the checks
 
