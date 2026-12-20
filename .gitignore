@@ -1,0 +1,20 @@
+# Local executables and build files
+/build/
+/app
+/app.exe
+/a.out
+/a.exe
+*.o
+*.obj
+*.pdb
+*.ilk
+
+# Local editor settings
+.vs/
+.vscode/
+.idea/
+.DS_Store
+/kino4
+/kino4.exe
+/check
+/check.exe
