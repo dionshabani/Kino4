@@ -92,6 +92,35 @@ void testGroup() {
     for (int c = 0; c < COLS; ++c) room.taken[7][c] = false;
     receipt = group(room, "10");
     expect(bookedCount(room) == 45 && contains(receipt, "EUR 80"), "Book a full premium row");
+
+    room = Cinema{};
+    receipt = group(room, "3");
+    expect(contains(receipt, "D4-D6") && contains(receipt, "EUR 15")
+           && room.taken[3][3] && room.taken[3][4] && room.taken[3][5]
+           && bookedCount(room) == 3, "Break ties by row, then by leftmost seat");
+    before = room;
+    group(room, "3x");
+    expect(sameSeats(room, before), "Invalid sizes preserve existing reservations");
+
+    // The only free pair straddles a row boundary. It cannot seat a group.
+    for (auto& row : room.taken)
+        for (bool& seat : row) seat = true;
+    room.taken[0][9] = room.taken[1][0] = false;
+    before = room;
+    group(room, "2");
+    expect(sameSeats(room, before), "A10 and B1 are in different rows");
+
+    room.taken[0][8] = false;
+    receipt = group(room, "2");
+    expect(room.taken[0][8] && room.taken[0][9] && !room.taken[1][0]
+           && bookedCount(room) == 79 && contains(receipt, "A9-A10")
+           && contains(receipt, "EUR 10"), "Allow the last valid start in a row");
+
+    room.taken[1][0] = true;
+    before = room;
+    receipt = group(room, "2");
+    expect(sameSeats(room, before) && !contains(receipt, "Booked"),
+           "A full room stays unchanged without a booking receipt");
 }
 
 void testSales() {
