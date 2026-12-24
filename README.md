@@ -1,55 +1,114 @@
 # Kino4
 
-Kino4 is a C++17 cinema booking project for one screening. The terminal displays 80 seats in eight rows. Rows A–F cost €5 per seat and rows G–H cost €8. The map updates after each command. Closing the program clears the seats.
+Kino4 is a C++17 terminal application for one cinema screening. The seat map updates after each command. All four features are implemented and merged into `main`.
 
-## Project status
+## Seats and prices
 
-The live map, command menu, seat parser and demo data are available. Features under development show a short message until the corresponding pull request is merged.
+The room has 8 rows and 10 seats per row. Seats are labeled A1 through H10. Rows A–F cost EUR 5 per seat and rows G–H cost EUR 8. `[XX]` indicates a booked seat.
 
-| Command | Expected behavior | Source | Status |
-| --- | --- | --- | --- |
-| `book B3 B4` | Book both seats for €10. Reject the entire request if either is unavailable. | `src/booking.cpp` | Planned |
-| `cancel B3` or `cancel D4-D7` | Release one seat or an inclusive range and calculate the refund. | `src/cancel.cpp` | Planned |
-| `group 4` | Book the four neighboring seats closest to the center. | `src/group.cpp` | Ready |
-| `sales` | Show ticket counts, occupancy and revenue. | `src/sales.cpp` | Planned |
-| `quit` | Close the current session. | `src/main.cpp` | Ready |
+Reservations exist for the current session and reset when the application closes. Prices and refunds are simulated. The application has no payment service, database or persistent storage.
+
+## Commands
+
+| Command | Behavior |
+| --- | --- |
+| `book B3 B4` | Book one or more free seats and show the total. An invalid, occupied or repeated seat rejects the entire request. |
+| `cancel B3` | Cancel one booked seat and show the refund. |
+| `cancel D4-D7` | Cancel an inclusive range in one row. The endpoints must be valid and in increasing order, and every seat must be booked. A failed check leaves every seat unchanged. |
+| `group 4` | Book 2–10 adjacent seats in a single row, selecting the free block closest to the center. If no block fits, leave the room unchanged. |
+| `sales` | Show standard/premium ticket counts, occupancy to one decimal place, and current revenue. |
+| `quit` | Close the session. |
+
+Commands and seat letters accept either case. `sales` and `quit` accept no arguments. An empty line, unknown command or extra argument to either of those commands produces a usage message and returns to the menu.
+
+Group seating checks all possible blocks. The score is `abs(2 * row - (ROWS - 1)) + abs(2 * start + count - COLS)`, with indices starting at zero. The lowest score wins. Ties favor the earlier row and then the lower seat number. Group size must match a whole-number string from `2` to `10`.
 
 ## Run locally
 
-Install a C++17 compiler such as g++. Open the project folder in a terminal. The compiler needs **all** the source files. Running only main.cpp will miss the functions in the other files.
+Install a C++17 compiler such as g++. Clone the repository and open a terminal in the project root.
+
+```sh
+git clone https://github.com/dionshabani/Kino4.git
+cd Kino4
+```
+
+Compile all `.cpp` files, since `main.cpp` depends on the other source files.
 
 ### Windows PowerShell with MinGW-w64
 
 ```powershell
 g++ -std=c++17 -Wall -Wextra src/main.cpp src/cinema.cpp src/booking.cpp src/cancel.cpp src/group.cpp src/sales.cpp -o kino4.exe
-.\kino4.exe --demo
+.\kino4.exe
 ```
 
 ### Linux or macOS
 
 ```sh
 g++ -std=c++17 -Wall -Wextra src/*.cpp -o kino4
-./kino4 --demo
+./kino4
 ```
 
-Omit `--demo` for an empty room. The example starts with 20 booked seats. Use `--plain` if the terminal shows escape codes. A terminal at least 80 columns by 26 lines is comfortable.
+Add `--demo` to start with 20 example reservations. Add `--plain` for output without terminal colors and screen clearing. Flags may be combined. Example reservations total 16 standard seats and 4 premium seats, with EUR 112 in sales.
 
-## Try a group booking
+## Run the tests
 
-Start the program with an empty room. Enter `group 4` twice. The first group gets D4–D7 and the second gets E4–E7 for €20 each. Enter `group 11` to see an invalid request leave all eight bookings intact.
-
-The command accepts 2 to 10 people. It checks every free block in a single row and picks the one whose midpoint is closest to the center of the room. Ties favor the earlier row, then the lower seat number. A request that cannot fit leaves the map unchanged.
-
-## Run the checks
-
-Build the test program from the same folder. Repeat the build after editing a source file.
+Compile the test program from the project root.
 
 ```sh
 g++ -std=c++17 -Wall -Wextra tests/check.cpp src/cinema.cpp src/booking.cpp src/cancel.cpp src/group.cpp src/sales.cpp -o check
 ```
 
-Run `./check core` on Linux or macOS, or `.\check.exe core` in PowerShell. Replace `core` with `booking`, `cancel`, `group`, `sales` or `all`. Run the core checks plus the suite for each implemented feature. Use `all` after all four features are integrated. The tests for unfinished commands will fail until those commands are implemented.
+On Windows PowerShell, run the same build command above, then execute the generated program.
+
+```powershell
+.\check.exe all
+```
+
+On Linux or macOS, run the executable as follows.
+
+```sh
+./check all
+```
+
+The complete suite has 52 checks. Replace `all` with `core`, `booking`, `cancel`, `group` or `sales` to test one part.
+
+The merged source passed all 52 checks on Linux using g++ with `-std=c++17 -Wall -Wextra -Werror -pedantic`. Manual terminal checks also covered complete booking/cancellation sessions, invalid and repeated seats, demo refunds, uppercase commands, invalid startup flags and end of input. Windows and macOS instructions are provided for local builds and were not executed during that verification.
+
+## Demonstration
+
+Start without `--demo`, then enter the following commands one at a time.
+
+| Command | Expected result |
+| --- | --- |
+| `group 4` | Reserve D4–D7 for EUR 20. |
+| `book D5` | Reject the occupied seat and leave the room unchanged. |
+| `book H10` | Reserve a premium seat for EUR 8. |
+| `cancel D4-D7` | Release the four standard seats and report a EUR 20 refund. |
+| `sales` | Show 0 standard seats, 1 premium seat, 1.2% occupancy and EUR 8 in sales. |
+| `quit` | Show `Session closed.` and exit. |
+
+## Source files
+
+| File | Purpose |
+| --- | --- |
+| `src/main.cpp` | Startup flags, terminal map, input parsing and command dispatch. |
+| `src/cinema.h` | Shared room matrix, constants and function declarations. |
+| `src/cinema.cpp` | Seat parsing, labels, pricing, booking counts and example data. |
+| `src/group.cpp` | Group seating and adjacent-block validation. |
+| `src/booking.cpp` | Individual and multiple seat bookings. |
+| `src/cancel.cpp` | Cancellation and refunds. |
+| `src/sales.cpp` | Ticket counts, occupancy and revenue. |
+| `tests/check.cpp` | Core and feature checks. |
+
+## Team submissions
+
+| Contributor | Feature | Merged pull request |
+| --- | --- | --- |
+| [Dion Shabani](https://github.com/dionshabani) | Group seating | [#1](https://github.com/dionshabani/Kino4/pull/1) |
+| [Doris Berisha](https://github.com/dorisberisha) | Sales report | [#2](https://github.com/dionshabani/Kino4/pull/2) |
+| [Diell Zogaj](https://github.com/ddielliiii) | Seat booking | [#3](https://github.com/dionshabani/Kino4/pull/3) |
+| [Dion Svarça](https://github.com/dionsvarca-cyber) | Cancellation | [#4](https://github.com/dionshabani/Kino4/pull/4) |
 
 ## Contribute
 
-Read [the team guide in Albanian](TEAM.md), pull the latest main, then create one feature branch. Build and test the change, push the branch and open a pull request to main. Ask a teammate to test a normal case and an edge case before merging. Keep executable files out of Git.
+Read [the team guide in Albanian](TEAM.md). Pull the latest `main`, create a branch, make a focused change and test it. Push the branch and open a pull request describing the change and observed test results. Have a teammate review the change before merging. Keep generated executables out of Git.
