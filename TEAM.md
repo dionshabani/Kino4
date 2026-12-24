@@ -1,95 +1,77 @@
 # Kino4 · Udhëzues për ekipin
 
-## Merrni projektin
+## Gjendja e projektit
 
-Pasi të keni qasje për të dërguar ndryshime, klononi projektin me llogarinë tuaj dhe ndiqni [udhëzimet për përpilim](README.md#run-locally).
+Të katër funksionet janë implementuar dhe PR-të janë bashkuar në `main`. Në kodin aktual nuk ka funksione stub për rezervim, anulim apo shitje.
+
+| Anëtari | Funksioni | Skedari | PR i bashkuar |
+| --- | --- | --- | --- |
+| Dion Shabani · `dionshabani` | Ulëset për grup | `src/group.cpp` | [#1](https://github.com/dionshabani/Kino4/pull/1) |
+| Doris Berisha · `dorisberisha` | Raporti i shitjeve | `src/sales.cpp` | [#2](https://github.com/dionshabani/Kino4/pull/2) |
+| Diell Zogaj · `ddielliiii` | Rezervimi | `src/booking.cpp` | [#3](https://github.com/dionshabani/Kino4/pull/3) |
+| Dion Svarça · `dionsvarca-cyber` | Anulimi dhe rimbursimi | `src/cancel.cpp` | [#4](https://github.com/dionshabani/Kino4/pull/4) |
+
+Tabela dokumenton dërgimet në GitHub. Commit-et dhe PR-të mund të hapen për të parë ndryshimet, autorët dhe historikun e bashkimit.
+
+## Merrni versionin e fundit
+
+Nëse nuk e keni klonuar projektin, përdorni komandat e mëposhtme.
 
 ```sh
 git clone https://github.com/dionshabani/Kino4.git
 cd Kino4
 ```
 
-## Ndarja e punës
-
-| Funksioni | Dega | Skedari | Rishikuesi i propozuar |
-| --- | --- | --- | --- |
-| Ulëset për grup | `feature/group` | `src/group.cpp` | Autori i rezervimit |
-| Rezervimi | `feature/booking` | `src/booking.cpp` | Autori i anulimit |
-| Anulimi | `feature/cancel` | `src/cancel.cpp` | Autori i raportit |
-| Raporti i shitjeve | `feature/sales` | `src/sales.cpp` | Autori i ulëseve për grup |
-
-Funksionet punojnë me të njëjtën matricë `room.taken[8][10]`. Vlera `true` tregon një ulëse të rezervuar. A1 është `[0][0]` dhe H10 është `[7][9]`. Përdorni funksionet në `src/cinema.h`. Menuja e lexon komandën dhe e shfaq mesazhin që kthen funksioni juaj.
-
-### Ulëset për grup
-
-Prano një numër të plotë nga 2 deri në 10. Me dy cikle provo çdo rresht dhe çdo fillim ku grupi mund të ulet bashkë. Kontrollo a janë të lira të gjitha ulëset e bllokut. Nëse nuk ka vend, matrica mbetet e njëjtë.
-
-Për secilin bllok të lirë llogarit largësinë nga qendra e sallës. Me indekse që fillojnë nga zero, përdor formulën `abs(2*r - (ROWS-1)) + abs(2*start + n - COLS)`. Pjesa e parë mat largësinë e rreshtit nga mesi. E dyta mat largësinë e mesit të grupit nga mesi i rreshtit. Të dyja janë dyfishuar që të përdorim vetëm numra të plotë. Ruaj rezultatin më të vogël. Në barazim zgjidh rreshtin më të hershëm dhe pastaj numrin më të vogël të ulëses.
-
-Provo `group 4` dy herë në sallën e zbrazët. Herën e parë duhet të rezervohen D4–D7, pastaj E4–E7. Secili grup kushton 20 euro. Komanda `group 11` duhet të refuzohet.
-
-### Rezervimi
-
-Lexo një ose disa ulëse me `istringstream`. Prano shkronja të vogla dhe të mëdha. Kontrollo secilën me `parseSeat`, përdor `price` dhe kthe një mesazh me shumën, p.sh. `EUR 13`. Nëse një ulëse është gabim, e zënë ose e përsëritur, refuzo tërë kërkesën.
-
-Provo `book A1 H10` për 13 euro. Pastaj provo `book B2 A1`. Ulësja B2 duhet të mbetet e lirë sepse A1 është e zënë.
-
-### Anulimi
-
-Prano një ulëse ose një interval brenda të njëjtit rresht. Kontrollo që numrat të jenë në rritje dhe secila ulëse të jetë e rezervuar përpara se ta lirosh ndonjërën. Kthe shumën për rimbursim.
-
-Nise me `--demo`. Provo `cancel B6-B9`. B9 është e lirë, prandaj B6–B8 duhet të mbeten të zëna. Pastaj `cancel B6-B8` duhet të lirojë tri ulëse dhe të kthejë 15 euro.
-
-### Raporti i shitjeve
-
-Përdor dy cikle për të numëruar ulëset e zëna sipas kategorisë. Llogarit të hyrat dhe përqindjen e zënies me `100.0 * sold / (ROWS * COLS)`. Shfaq një shifër pas pikës dhjetore. Raporti lexon matricën pa e ndryshuar atë.
-
-Nise me `--demo` dhe shkruaj `sales`. Rezultati i pritur është `Standard 16  |  Premium 4  |  25.0% full  |  EUR 112`. Në sallën e mbushur të hyrat janë 460 euro.
-
-## Nga dega te pull request
-
-Shembulli tregon si punohet për ulëset në grup. Secili përdor degën, skedarin dhe testin e vet nga tabela. Filloni nga versioni i fundit i projektit.
-
-```sh
-git switch main
-git pull --ff-only origin main
-git switch -c feature/group  # Vetëm kur dega nuk ekziston ende
-```
-
-Shkruani një pjesë funksionale, përpilojeni dhe provojeni sipas README. Regjistroni ndryshimet kur keni diçka konkrete për të shpjeguar. Përshtateni mesazhin me punën që keni bërë.
-
-```sh
-git diff
-git add src/group.cpp
-git commit -m "Find adjacent seats nearest the center of the room"
-git push -u origin feature/group
-```
-
-Hapni një pull request nga dega juaj në `main`. Shënoni komandat që provuat dhe rezultatet reale. Caktoni personin që e rishikon sipas tabelës.
-
-Rishikuesi mund ta provojë degën në kompjuterin e vet pasi të ketë ruajtur ndryshimet e veta me commit.
-
-```sh
-git fetch origin
-git switch --detach origin/feature/group
-```
-
-Përpiloni sërish programin dhe testet. Provoni një rast normal dhe një rast kufitar. Kthehuni në degën e mëparshme me `git switch -`. Shkruani në PR çfarë vutë re. Për shembull, çfarë ndodh nëse ka katër ulëse të lira, por janë të ndara?
-
-Autori diskuton komentet, bën korrigjimet e nevojshme në të njëjtën degë, pastaj përdor `git add`, `git commit` dhe `git push`. Pas rishikimit bashkojeni PR në `main`. Për të ruajtur historikun individual mund të zgjidhni opsionin **Create a merge commit** nëse është aktiv.
-
-Pas bashkimit, secili rifreskon degën kryesore. Nëse keni punë të papërfunduar në degën tuaj, ruajeni para ndërrimit të degës.
+Në një kopje ekzistuese, ruani ndryshimet lokale para ndërrimit të degës dhe pastaj përditësoni `main`.
 
 ```sh
 git switch main
 git pull --ff-only origin main
 ```
 
-## Para dorëzimit
+Udhëzimet për kompilim në Windows, Linux dhe macOS janë në [README.md](README.md#run-locally). Programi duhet të kompilohet me të gjithë skedarët `.cpp` të dosjes `src`.
 
-- Secili ka bërë ndryshime në degën e vet, ka përdorur push dhe pull dhe ka rishikuar punën e një kolegu.
-- Kontrolloni në GitHub që PR-të e bashkuara, komentet dhe commit-et tregojnë punën reale të ekipit.
-- Hapni një PR të shkurtër për të përditësuar README me funksionet e përfunduara dhe udhëzimet e provuara.
-- Klonojeni projektin në një dosje të re dhe përpilojeni sipas README. Testi `all` duhet të kalojë pasi të jenë integruar të katër funksionet.
-- Për demonstrim niseni pa `--demo`. Provoni me radhë `group 4`, `book D5`, `book H10`, `cancel D4-D7` dhe `sales`. Në fund vetëm H10 është e zënë dhe të hyrat janë 8 euro.
-- Dorëzoni linkun e repository-t të përbashkët në GitHub.
+## Shpjegimi i funksioneve
+
+Matrica `room.taken[8][10]` ruan gjendjen e ulëseve. `true` do të thotë e rezervuar. A1 është `[0][0]`, ndërsa H10 është `[7][9]`.
+
+- Rezervimi punon me një kopje të sallës. Nëse një ulëse është gabim, e zënë apo e përsëritur, origjinali mbetet i pandryshuar.
+- Anulimi kontrollon tërë intervalin para se të lirojë ulëset. Intervali duhet të jetë brenda një rreshti dhe çdo ulëse duhet të jetë e rezervuar.
+- Rezervimi në grup kërkon blloqe me 2–10 ulëse të lira ngjitur. Zgjedh bllokun më afër qendrës. Në barazim ruan kandidatin e parë sipas rendit të rreshtave dhe numrave të ulëseve.
+- Raporti numëron ulëset e rezervuara në matricën aktuale. Rreshtat A–F kushtojnë 5 EUR dhe G–H kushtojnë 8 EUR. Përqindja përdor pjesëtim me presje dhjetore.
+
+Rezervimet humbin kur programi mbyllet. Pagesat dhe rimbursimet janë simulim.
+
+## Provat e përfunduara
+
+Kodi i bashkuar kaloi 52 nga 52 kontrolle në Linux me g++ dhe paralajmërimet të trajtuara si gabime.
+
+| Pjesa | Kontrollet e kaluara |
+| --- | --- |
+| Funksionet bazë | 12/12 |
+| Rezervimi | 9/9 |
+| Anulimi | 10/10 |
+| Ulëset për grup | 17/17 |
+| Raporti | 4/4 |
+
+Përveç testeve u provuan sesione të plota në terminal, refuzimi i rezervimit të dyfishtë, rimbursimi, komandat me shkronja të mëdha, parametrat e gabuar në nisje dhe përfundimi i hyrjes.
+
+## Demonstrimi
+
+Niseni programin pa `--demo`. Shkruani me radhë `group 4`, `book D5`, `book H10`, `cancel D4-D7`, `sales` dhe `quit`. Në fund vetëm H10 mbetet e rezervuar. Raporti tregon 0 bileta standarde, 1 premium, 1.2% zënie dhe 8 EUR të hyra.
+
+Me `--demo`, `sales` tregon 16 standarde, 4 premium, 25.0% zënie dhe 112 EUR. Komanda `cancel B6-B9` refuzohet sepse B9 është e lirë. Komanda `cancel B6-B8` i liron tri ulëse dhe kthen 15 EUR.
+
+## Ndryshimet e ardhshme
+
+Për një përmirësim të ri, nisuni nga `main` i përditësuar dhe hapni një degë të re. Shembulli më poshtë përdoret vetëm kur keni një ndryshim real në shfaqjen e menysë.
+
+```sh
+git switch -c feature/menu-improvement
+```
+
+Pas ndryshimit dhe provave, kontrolloni `git diff`, shtoni vetëm skedarët përkatës me `git add`, krijoni një commit me përshkrim të qartë dhe bëni push të degës. Hapni PR drejt `main`, shkruani komandat që provuat dhe rezultatet reale, dhe kërkoni rishikim nga një koleg. Pas bashkimit përditësoni kopjen lokale me pull.
+
+## Dorëzimi
+
+Linku i projektit është https://github.com/dionshabani/Kino4. Para prezantimit, ekipi mund të hapë PR-të #1–#4 dhe të shpjegojë ndryshimet e secilit funksion. README përmban udhëzimet e ekzekutimit dhe demonstrimin.
